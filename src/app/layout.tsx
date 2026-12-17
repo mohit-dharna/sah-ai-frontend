@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { Geist, Geist_Mono } from "next/font/google";
+import { StoreProvider } from "@/store/StoreProvider";
 import { AppThemeProvider } from "@/theme";
 import "./globals.css";
 
@@ -28,9 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Suspense fallback={null}>
-          <AntdRegistry>
-            <AppThemeProvider>{children}</AppThemeProvider>
-          </AntdRegistry>
+          <StoreProvider>
+            <AntdRegistry>
+              <AppThemeProvider>{children}</AppThemeProvider>
+            </AntdRegistry>
+          </StoreProvider>
         </Suspense>
       </body>
     </html>
