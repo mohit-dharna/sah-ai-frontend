@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import {
   Alert,
@@ -22,13 +21,11 @@ import type { DestinationType, SignupRequest } from "@/features/auth/types";
 import {
   MIN_PASSWORD_LENGTH,
   normalizeAndValidateDestination,
-  validateOtp,
   validatePassword,
 } from "@/features/auth/validation";
+import { PENDING_SIGNUP_STORAGE_KEY } from "./verify/page";
 
 const { Title, Text } = Typography;
-
-const RESEND_COOLDOWN_SECONDS = 60;
 
 interface SignupFormValues {
   fullName: string;
@@ -37,10 +34,6 @@ interface SignupFormValues {
   dateOfBirth?: Dayjs;
   password: string;
   confirmPassword: string;
-}
-
-interface OtpFormValues {
-  otp: string;
 }
 
 function extractRtkErrorMessage(err: unknown, fallback: string): string {
@@ -56,29 +49,10 @@ function extractRtkErrorMessage(err: unknown, fallback: string): string {
 export default function SignupPage() {
   const router = useRouter();
   const [signupForm] = Form.useForm<SignupFormValues>();
-  const [otpForm] = Form.useForm<OtpFormValues>();
   const [signup, { isLoading: isSigningUp }] = useSignupMutation();
 
   const [mode, setMode] = useState<DestinationType>("email");
-  const [step, setStep] = useState<"details" | "verify">("details");
-  const [pendingDestination, setPendingDestination] = useState<string>("");
-  const [pendingPayload, setPendingPayload] = useState<SignupRequest | null>(
-    null,
-  );
-  const [cooldown, setCooldown] = useState<number>(0);
-  const [verifying, setVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [infoMessage, setInfoMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (cooldown <= 0) {
-      return;
-    }
-    const timer = setInterval(() => {
-      setCooldown((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
 
   const handleModeChange = (nextMode: DestinationType) => {
     setMode(nextMode);
@@ -88,7 +62,6 @@ export default function SignupPage() {
 
   const handleSignupFinish = async (values: SignupFormValues) => {
     setErrorMessage(null);
-    setInfoMessage(null);
 
     const { value: normalizedDest, error } = normalizeAndValidateDestination(
       values.destination,
@@ -114,157 +87,22 @@ export default function SignupPage() {
 
     try {
       const response = await signup(payload).unwrap();
-      setPendingDestination(normalizedDest);
-      setPendingPayload(payload);
-      setCooldown(RESEND_COOLDOWN_SECONDS);
-      setInfoMessage(response.message);
-      setStep("verify");
+      sessionStorage.setItem(
+        PENDING_SIGNUP_STORAGE_KEY,
+        JSON.stringify({
+          destination: normalizedDest,
+          mode,
+          payload,
+          message: response.message,
+        }),
+      );
+      router.push("/signup/verify");
     } catch (err) {
       setErrorMessage(
         extractRtkErrorMessage(err, "Unable to start signup. Please try again."),
       );
     }
   };
-
-  const handleResendOtp = async () => {
-    if (!pendingPayload || cooldown > 0) {
-      return;
-    }
-    setErrorMessage(null);
-    try {
-      const response = await signup(pendingPayload).unwrap();
-      setCooldown(RESEND_COOLDOWN_SECONDS);
-      setInfoMessage(response.message);
-    } catch (err) {
-      setErrorMessage(
-        extractRtkErrorMessage(
-          err,
-          "Unable to resend verification code. Please try again.",
-        ),
-      );
-    }
-  };
-
-  const handleVerifyFinish = async (values: OtpFormValues) => {
-    setErrorMessage(null);
-    const otpError = validateOtp(values.otp ?? "");
-    if (otpError) {
-      setErrorMessage(otpError);
-      return;
-    }
-
-    setVerifying(true);
-    try {
-      const result = await signIn("credentials", {
-        mode: "verify-signup",
-        destination: pendingDestination,
-        otp: values.otp.trim(),
-        deviceInfo:
-          typeof navigator !== "undefined" ? navigator.userAgent : undefined,
-        redirect: false,
-      });
-
-      if (!result || result.error) {
-        setErrorMessage(result?.error || "Invalid or expired verification code");
-        return;
-      }
-
-      router.push("/profile");
-      router.refresh();
-    } catch {
-      setErrorMessage("Unable to verify code right now. Please try again.");
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  if (step === "verify") {
-    return (
-      <Space direction="vertical" size="large" className="w-full">
-        <div>
-          <Title level={3} style={{ marginBottom: 4 }}>
-            Verify your {mode === "email" ? "email" : "phone"}
-          </Title>
-          <Text type="secondary">
-            Enter the 6-digit code sent to <Text strong>{pendingDestination}</Text>.
-          </Text>
-        </div>
-
-            {infoMessage && (
-              <Alert type="info" showIcon message={infoMessage} />
-            )}
-
-            {errorMessage && (
-              <Alert
-                type="error"
-                showIcon
-                message={errorMessage}
-                closable
-                onClose={() => setErrorMessage(null)}
-              />
-            )}
-
-            <Form
-              form={otpForm}
-              layout="vertical"
-              onFinish={handleVerifyFinish}
-              requiredMark={false}
-            >
-              <Form.Item
-                name="otp"
-                label="Verification code"
-                rules={[
-                  {
-                    validator: (_, value: string | undefined) => {
-                      const err = validateOtp(value ?? "");
-                      return err ? Promise.reject(new Error(err)) : Promise.resolve();
-                    },
-                  },
-                ]}
-              >
-                <Input.OTP length={6} disabled={verifying} size="large" />
-              </Form.Item>
-
-              <Form.Item style={{ marginBottom: 8 }}>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  block
-                  size="large"
-                  loading={verifying}
-                >
-                  Verify and continue
-                </Button>
-              </Form.Item>
-            </Form>
-
-            <Space className="w-full justify-between">
-              <Button
-                type="link"
-                style={{ padding: 0 }}
-                disabled={verifying}
-                onClick={() => {
-                  setStep("details");
-                  setErrorMessage(null);
-                  setInfoMessage(null);
-                  otpForm.resetFields();
-                }}
-              >
-                Change email or phone
-              </Button>
-              <Button
-                type="link"
-                style={{ padding: 0 }}
-                disabled={cooldown > 0 || isSigningUp || verifying}
-                loading={isSigningUp}
-                onClick={handleResendOtp}
-              >
-                {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
-              </Button>
-            </Space>
-          </Space>
-    );
-  }
 
   return (
     <Space direction="vertical" size="large" className="w-full">

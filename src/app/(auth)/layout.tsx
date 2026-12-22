@@ -36,7 +36,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
   const isDesktop = screens.lg ?? true;
   const isMobile = screens.xs || !screens.md;
 
-  const activeTab = pathname === "/signup" ? "signup" : "login";
+  const activeTab = pathname.startsWith("/signup") ? "signup" : "login";
 
   return (
     <Layout className="civic-login-bg min-h-screen">
