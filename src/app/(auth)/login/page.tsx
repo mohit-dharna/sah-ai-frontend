@@ -19,14 +19,16 @@ import {
   Space,
   Typography,
 } from "antd";
-import type { DestinationType } from "@/features/auth/types";
 import {
-  normalizeAndValidateDestination,
+  OtpVerificationForm,
+  type OtpFormValues,
   validateOtp,
-} from "@/features/auth/validation";
+} from "@/features/auth/components/OtpVerificationForm";
+import type { DestinationType } from "@/features/auth/types";
+import { normalizeAndValidateDestination } from "@/features/auth/validation";
 import { useAppTheme } from "@/theme";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
 type UserRole = "citizen" | "leader";
@@ -35,10 +37,6 @@ type LoginMethod = "password" | "otp";
 interface LoginFormValues {
   identifier: string;
   password?: string;
-}
-
-interface OtpFormValues {
-  otp: string;
 }
 
 const ROLE_OPTIONS: Array<{
@@ -60,17 +58,6 @@ const ROLE_OPTIONS: Array<{
 
 function inferDestinationType(rawValue: string): DestinationType {
   return rawValue.includes("@") ? "email" : "phone";
-}
-
-function maskDestination(value: string): string {
-  if (value.includes("@")) {
-    const [local, domain] = value.split("@");
-    const visible = local.slice(0, 2);
-    return `${visible}•••@${domain}`;
-  }
-  const digits = value.replace(/\s+/g, "");
-  if (digits.length <= 4) return digits;
-  return `${digits.slice(0, 3)} ••••• ••${digits.slice(-3)}`;
 }
 
 export default function LoginPage() {
@@ -180,100 +167,38 @@ export default function LoginPage() {
     otpForm.resetFields();
   };
 
-  const formatCountdown = (seconds: number) =>
-    `0:${String(seconds).padStart(2, "0")}`;
-
   return (
     <>
-      {errorMessage && (
-        <Alert
-          type="error"
-          showIcon
-          message={errorMessage}
-          closable
-          onClose={() => setErrorMessage(null)}
-          style={{ marginBottom: 16 }}
+      {otpSentTo ? (
+        <OtpVerificationForm
+          form={otpForm}
+          variant="login"
+          destination={otpSentTo}
+          destinationType={inferDestinationType(otpSentTo)}
+          cooldown={countdown}
+          submitting={submitting}
+          errorMessage={errorMessage}
+          onClearError={() => setErrorMessage(null)}
+          onFinish={handleOtpVerify}
+          onResend={() => {
+            setCountdown(30);
+            otpForm.resetFields();
+          }}
+          onChangeDestination={handleResetOtpStep}
+          onBack={handleResetOtpStep}
         />
-      )}
-
-                {otpSentTo ? (
-                  <Form
-                    form={otpForm}
-                    layout="vertical"
-                    onFinish={handleOtpVerify}
-                    requiredMark={false}
-                  >
-                    <Space
-                      direction="vertical"
-                      size={14}
-                      style={{ width: "100%" }}
-                    >
-                      <Title level={5} style={{ margin: 0 }}>
-                        Verify Your Mobile number
-                      </Title>
-
-                      <Flex justify="space-between" align="center" wrap="wrap" gap={8}>
-                        <Text style={{ color: tokens.textSecondary }}>
-                          We sent a 6-digit OTP to{" "}
-                          <Text strong>{maskDestination(otpSentTo)}</Text>
-                        </Text>
-                        <Button
-                          type="link"
-                          size="small"
-                          onClick={handleResetOtpStep}
-                          style={{ padding: 0, height: "auto" }}
-                        >
-                          Change number
-                        </Button>
-                      </Flex>
-
-                      <Flex justify="space-between" align="center">
-                        <Text strong>Enter OTP</Text>
-                        <Text type="secondary">
-                          {countdown > 0 ? formatCountdown(countdown) : "Expired"}
-                        </Text>
-                      </Flex>
-
-                      <Form.Item
-                        name="otp"
-                        rules={[
-                          {
-                            validator: (_, value: string | undefined) => {
-                              const err = validateOtp(value ?? "");
-                              return err
-                                ? Promise.reject(new Error(err))
-                                : Promise.resolve();
-                            },
-                          },
-                        ]}
-                        style={{ marginBottom: 4 }}
-                      >
-                        <Input.OTP length={6} size="large" disabled={submitting} />
-                      </Form.Item>
-
-                      <Button
-                        type="primary"
-                        htmlType="submit"
-                        block
-                        size="large"
-                        loading={submitting}
-                        style={{ fontSize: 17 }}
-                      >
-                        Verify &amp; Login
-                      </Button>
-
-                      <Button
-                        type="link"
-                        block
-                        onClick={handleResetOtpStep}
-                        style={{ color: tokens.textSecondary }}
-                      >
-                        ← Back to Login
-                      </Button>
-                    </Space>
-                  </Form>
-                ) : (
-                  <>
+      ) : (
+        <>
+          {errorMessage && (
+            <Alert
+              type="error"
+              showIcon
+              message={errorMessage}
+              closable
+              onClose={() => setErrorMessage(null)}
+              style={{ marginBottom: 16 }}
+            />
+          )}
                     {/* Role Selector Cards */}
                     <Row gutter={15} style={{ marginBottom: 16 }}>
                       {ROLE_OPTIONS.map((option) => {

@@ -37,6 +37,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
   const isMobile = screens.xs || !screens.md;
 
   const activeTab = pathname.startsWith("/signup") ? "signup" : "login";
+  const showAuthTabs = pathname !== "/signup/area-profile";
 
   return (
     <Layout className="civic-login-bg min-h-screen">
@@ -188,18 +189,20 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                   </Space>
                 )}
 
-                <Tabs
-                  activeKey={activeTab}
-                  centered
-                  onChange={(key) => {
-                    router.push(key === "signup" ? "/signup" : "/login");
-                  }}
-                  items={[
-                    { key: "login", label: "Login" },
-                    { key: "signup", label: "Sign Up" },
-                  ]}
-                  style={{ marginBottom: 16 }}
-                />
+                {showAuthTabs && (
+                  <Tabs
+                    activeKey={activeTab}
+                    centered
+                    onChange={(key) => {
+                      router.push(key === "signup" ? "/signup" : "/login");
+                    }}
+                    items={[
+                      { key: "login", label: "Login" },
+                      { key: "signup", label: "Sign Up" },
+                    ]}
+                    style={{ marginBottom: 16 }}
+                  />
+                )}
 
                 {children}
               </Card>

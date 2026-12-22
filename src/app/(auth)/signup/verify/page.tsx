@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { ArrowLeftOutlined, WarningOutlined } from "@ant-design/icons";
-import { Alert, Button, Flex, Form, Input, Space, Typography } from "antd";
+import { Flex, Form, Spin } from "antd";
 import { useSignupMutation } from "@/features/auth/authApi";
+import {
+  OtpVerificationForm,
+  type OtpFormValues,
+  validateOtp,
+} from "@/features/auth/components/OtpVerificationForm";
 import type { DestinationType, SignupRequest } from "@/features/auth/types";
-import { validateOtp } from "@/features/auth/validation";
-import { useAppTheme } from "@/theme";
-
-const { Title, Text } = Typography;
+import { useAuth } from "@/features/auth/useAuth";
 
 export const PENDING_SIGNUP_STORAGE_KEY = "sahai_pending_signup";
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -20,22 +21,6 @@ interface PendingSignupState {
   mode: DestinationType;
   payload?: SignupRequest;
   message?: string;
-}
-
-interface OtpFormValues {
-  otp: string;
-}
-
-function maskDestination(value: string, mode: DestinationType): string {
-  if (mode === "email" && value.includes("@")) {
-    const [local, domain] = value.split("@");
-    const visible = local.slice(0, 2);
-    const tld = domain.includes(".") ? `.${domain.split(".").pop()}` : domain;
-    return `${visible}•••••@${tld.startsWith(".") ? tld : `.${tld}`}`;
-  }
-  const digits = value.replace(/\s+/g, "");
-  if (digits.length <= 4) return digits;
-  return `${digits.slice(0, 3)} ••••• ••${digits.slice(-3)}`;
 }
 
 function extractRtkErrorMessage(err: unknown, fallback: string): string {
@@ -50,7 +35,7 @@ function extractRtkErrorMessage(err: unknown, fallback: string): string {
 
 export default function SignupVerifyPage() {
   const router = useRouter();
-  const { tokens } = useAppTheme();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [form] = Form.useForm<OtpFormValues>();
   const [signup, { isLoading: isResending }] = useSignupMutation();
 
@@ -75,6 +60,18 @@ export default function SignupVerifyPage() {
       setHydrated(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (!isAuthLoading && isAuthenticated) {
+      router.replace("/profile");
+    }
+  }, [isAuthenticated, isAuthLoading, router]);
+
+  useEffect(() => {
+    if (hydrated && !pending && !isAuthLoading && !isAuthenticated) {
+      router.replace("/signup");
+    }
+  }, [hydrated, pending, isAuthLoading, isAuthenticated, router]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -134,7 +131,7 @@ export default function SignupVerifyPage() {
       }
 
       sessionStorage.removeItem(PENDING_SIGNUP_STORAGE_KEY);
-      router.push("/profile");
+      router.push("/signup/area-profile");
       router.refresh();
     } catch {
       setErrorMessage("Unable to verify OTP right now. Please try again.");
@@ -143,142 +140,30 @@ export default function SignupVerifyPage() {
     }
   };
 
-  if (hydrated && !pending) {
+  if (!hydrated || isAuthLoading || isAuthenticated || !pending) {
     return (
-      <Space direction="vertical" size="middle" className="w-full">
-        <Alert
-          type="info"
-          showIcon
-          message="No pending sign-up verification found"
-          description="Please fill out the sign-up form first to receive a verification OTP."
-        />
-        <Button type="primary" block size="large" onClick={handleBackToSignup}>
-          Go to Sign Up
-        </Button>
-      </Space>
+      <Flex justify="center" align="center" style={{ minHeight: 220 }}>
+        <Spin size="large" />
+      </Flex>
     );
   }
 
-  const mode = pending?.mode ?? "email";
-  const isEmail = mode === "email";
-  const maskedTarget = pending
-    ? maskDestination(pending.destination, mode)
-    : "•••••";
-  const formattedCooldown = `0:${String(cooldown).padStart(2, "0")}`;
-
   return (
-    <Form
+    <OtpVerificationForm
       form={form}
-      layout="vertical"
+      variant="signup"
+      destination={pending.destination}
+      destinationType={pending.mode}
+      cooldown={cooldown}
+      submitting={verifying}
+      resending={isResending}
+      canResend={Boolean(pending.payload)}
+      errorMessage={errorMessage}
+      onClearError={() => setErrorMessage(null)}
       onFinish={handleVerifyFinish}
-      requiredMark={false}
-    >
-      <Space direction="vertical" size={16} className="w-full">
-        <Title
-          level={5}
-          style={{
-            margin: 0,
-            fontSize: 17,
-            fontWeight: 400,
-            color: tokens.colorTextBase,
-          }}
-        >
-          {isEmail ? "Verify Your Email" : "Verify Your Mobile number"}
-        </Title>
-
-        <Flex justify="space-between" align="center" gap={8} wrap="wrap">
-          <Text style={{ fontSize: 14, color: tokens.textSecondary }}>
-            We sent a 6-digit OTP to <Text strong>{maskedTarget}</Text>
-          </Text>
-          <Button
-            type="link"
-            size="small"
-            disabled={verifying}
-            onClick={handleBackToSignup}
-            style={{ padding: 0, height: "auto", fontSize: 14 }}
-          >
-            {isEmail ? "Change email" : "Change number"}
-          </Button>
-        </Flex>
-
-        <div>
-          <Flex
-            justify="space-between"
-            align="center"
-            style={{ marginBottom: 8 }}
-          >
-            <Text strong style={{ fontSize: 14 }}>
-              Enter OTP
-            </Text>
-            {cooldown > 0 ? (
-              <Text strong style={{ fontSize: 14 }}>
-                {formattedCooldown}
-              </Text>
-            ) : (
-              <Button
-                type="link"
-                size="small"
-                loading={isResending}
-                disabled={verifying || !pending?.payload}
-                onClick={handleResendOtp}
-                style={{ padding: 0, height: "auto", fontSize: 14 }}
-              >
-                Resent OTP
-              </Button>
-            )}
-          </Flex>
-
-          <Form.Item
-            name="otp"
-            validateStatus={errorMessage ? "error" : undefined}
-            help={
-              errorMessage ? (
-                <Text type="danger" style={{ fontSize: 12 }}>
-                  <WarningOutlined style={{ marginRight: 4 }} />
-                  {errorMessage}
-                </Text>
-              ) : (
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  6-digit code
-                </Text>
-              )
-            }
-            style={{ marginBottom: 0 }}
-          >
-            <Input.OTP
-              length={6}
-              size="large"
-              disabled={verifying}
-              status={errorMessage ? "error" : undefined}
-              onChange={() => {
-                if (errorMessage) setErrorMessage(null);
-              }}
-            />
-          </Form.Item>
-        </div>
-
-        <Button
-          type="primary"
-          htmlType="submit"
-          block
-          size="large"
-          loading={verifying}
-          style={{ fontSize: 17 }}
-        >
-          Verify &amp; Complete Sign Up
-        </Button>
-
-        <Button
-          type="link"
-          block
-          icon={<ArrowLeftOutlined />}
-          disabled={verifying}
-          onClick={handleBackToSignup}
-          style={{ color: tokens.textSecondary, fontSize: 13 }}
-        >
-          Back to Sign up form
-        </Button>
-      </Space>
-    </Form>
+      onResend={handleResendOtp}
+      onChangeDestination={handleBackToSignup}
+      onBack={handleBackToSignup}
+    />
   );
 }
