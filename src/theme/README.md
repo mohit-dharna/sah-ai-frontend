@@ -17,7 +17,7 @@ Edit `src/theme/tokens.ts`:
 - **Secondary color**: `colorSecondary` (updates `--app-color-secondary` and derived `--app-color-secondary-hover`, `--app-color-secondary-active`, `--app-color-secondary-bg` on `:root`, plus `useAppTheme().secondary`).
 - **Border color & width**: `colorBorder`, `colorBorderSecondary`, `lineWidth`.
 - **Border radius**: `borderRadius` (base), `borderRadiusSM` (small), `borderRadiusLG` (cards, modals).
-- **Surfaces & typography**: `colorBgContainer`, `colorBgLayout`, `colorTextBase`, `fontFamily`, `controlHeight`.
+- **Surfaces & typography**: `colorBgContainer`, `colorBgLayout`, `colorTextBase`, `fontFamily` (defaults to **Jost** for all Ant Design components), `fontFamilyMarcellus` (explicit **Marcellus** stack for opt-in headings/paragraphs via `className="font-marcellus"` or `tokens.fontFamilyMarcellus`), `controlHeight`.
 
 ## How to Add Per-Component Overrides
 

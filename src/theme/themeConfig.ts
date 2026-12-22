@@ -17,15 +17,35 @@ export const themeConfig: ThemeConfig = {
     colorTextBase: t.colorTextBase,
     fontFamily: t.fontFamily,
     controlHeight: t.controlHeight,
+    controlHeightLG: t.controlHeightLG,
   },
   components: {
     // Per-component overrides — only add tokens here when a specific component
     // must deviate from the global tokens above (e.g. pill-shaped buttons).
-    Button: {},
-    Input: {},
+    Button: {
+      borderRadius: t.borderRadius,
+      controlHeightLG: t.controlHeightLG,
+    },
+    Input: {
+      borderRadius: t.borderRadius,
+      controlHeightLG: t.controlHeightLG,
+    },
     Select: {},
     Card: {
       borderRadiusLG: t.borderRadiusLG,
+    },
+    Tabs: {
+      inkBarColor: t.colorPrimary,
+      itemActiveColor: t.colorPrimaryTextActive,
+      itemSelectedColor: t.colorPrimaryTextActive,
+      itemHoverColor: t.colorPrimary,
+      titleFontSize: 17,
+    },
+    Segmented: {
+      trackBg: t.segmentedBg,
+      itemSelectedBg: "#ffffff",
+      borderRadius: 10,
+      borderRadiusSM: t.borderRadiusSM,
     },
     Modal: {},
     Table: {},
