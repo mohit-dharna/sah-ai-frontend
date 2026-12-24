@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Jost, Marcellus } from "next/font/google";
 import { StoreProvider } from "@/store/StoreProvider";
+import { AuthSessionProvider } from "@/features/auth/components/AuthSessionProvider";
 import { AppThemeProvider } from "@/theme";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jost = Jost({
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-jost",
+});
+
+const marcellus = Marcellus({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-marcellus",
 });
 
 const geistMono = Geist_Mono({
@@ -25,15 +33,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jost.variable} ${marcellus.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className={`${jost.className} min-h-full flex flex-col`}>
         <Suspense fallback={null}>
-          <StoreProvider>
-            <AntdRegistry>
-              <AppThemeProvider>{children}</AppThemeProvider>
-            </AntdRegistry>
-          </StoreProvider>
+          <AuthSessionProvider>
+            <StoreProvider>
+              <AntdRegistry>
+                <AppThemeProvider>{children}</AppThemeProvider>
+              </AntdRegistry>
+            </StoreProvider>
+          </AuthSessionProvider>
         </Suspense>
       </body>
     </html>

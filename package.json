@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "lint:theme": "node scripts/lint-theme.mjs"
+    "lint:theme": "node -e \"const fs=require('fs'),path=require('path');const hits=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){if(p.includes('theme'))continue;walk(p);}else if(/\\.(tsx?|css)$/.test(e.name)&&!p.endsWith('globals.css')){const c=fs.readFileSync(p,'utf8').split(/\\r?\\n/);c.forEach((l,i)=>{if(/#[0-9a-fA-F]{3,8}\\b|border-?radius\\s*:/i.test(l))hits.push(p+':'+(i+1)+': '+l.trim());});}}}walk('src');if(hits.length){console.error('Hardcoded theme values found:\\n'+hits.join('\\n'));process.exit(1);}console.log('Theme guardrail passed: 0 violations.');\""
   },
   "dependencies": {
     "@ant-design/colors": "^8.0.1",
@@ -23,13 +23,19 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "jsdom": "^31.3.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2"
   }
 }
