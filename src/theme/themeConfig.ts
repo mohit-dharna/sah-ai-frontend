@@ -49,5 +49,11 @@ export const themeConfig: ThemeConfig = {
     },
     Modal: {},
     Table: {},
+    Menu: {
+      horizontalItemSelectedColor: t.colorPrimary,
+      horizontalItemHoverColor: t.colorPrimary,
+      activeBarHeight: 2,
+      itemBg: "transparent",
+    },
   },
 };

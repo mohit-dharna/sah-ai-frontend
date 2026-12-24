@@ -27,7 +27,7 @@ const { Title, Text } = Typography;
 export default function ProfilePage() {
   const router = useRouter();
   const { token } = theme.useToken();
-  const { user, isAuthenticated, isLoading, signOut } = useAuth();
+  const { user, isAuthenticated, isLoading, signOut, } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {

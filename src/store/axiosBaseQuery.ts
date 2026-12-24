@@ -1,5 +1,5 @@
 import type { BaseQueryFn } from "@reduxjs/toolkit/query";
-import axios, { type AxiosRequestConfig } from "axios";
+import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios";
 import { axiosInstance, getAxiosErrorMessage } from "@/lib/axios";
 
 export interface AxiosBaseQueryArgs {
@@ -17,15 +17,18 @@ export interface AxiosBaseQueryError {
 }
 
 /**
- * RTK Query baseQuery powered by the shared Axios instance.
+ * RTK Query baseQuery powered by a provided Axios instance (defaults to `axiosInstance`).
  */
 export const axiosBaseQuery =
   (
-    { baseUrl = "" }: { baseUrl?: string } = {},
+    {
+      client = axiosInstance,
+      baseUrl = "",
+    }: { client?: AxiosInstance; baseUrl?: string } = {},
   ): BaseQueryFn<AxiosBaseQueryArgs, unknown, AxiosBaseQueryError> =>
   async ({ url, method = "GET", data, params, headers }, { signal }) => {
     try {
-      const result = await axiosInstance.request({
+      const result = await client.request({
         url: baseUrl ? `${baseUrl}${url}` : url,
         method,
         data,

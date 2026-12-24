@@ -118,7 +118,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/profile");
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setErrorMessage("Unable to sign in right now. Please try again.");
@@ -152,7 +152,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/profile");
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setErrorMessage("Unable to verify OTP right now. Please try again.");
@@ -389,7 +389,7 @@ export default function LoginPage() {
                     <Flex justify="center" gap={11}>
                       <Button
                         aria-label="Continue with Google"
-                        onClick={() => signIn("google")}
+                        onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
                         style={{
                           width: 37,
                           height: 37,
@@ -410,7 +410,7 @@ export default function LoginPage() {
                       />
                       <Button
                         aria-label="Continue with Apple"
-                        onClick={() => signIn("apple")}
+                        onClick={() => signIn("apple", { callbackUrl: "/dashboard" })}
                         style={{
                           width: 37,
                           height: 37,

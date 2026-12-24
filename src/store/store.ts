@@ -1,13 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { baseApi } from "@/store/api/baseApi";
+import { authBaseApi, baseApi } from "@/store/api/baseApi";
 
 export function makeStore() {
   return configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
+      [authBaseApi.reducerPath]: authBaseApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(baseApi.middleware),
+      getDefaultMiddleware().concat(baseApi.middleware, authBaseApi.middleware),
   });
 }
 
