@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Flex, Form, Spin } from "antd";
@@ -44,6 +44,7 @@ export default function SignupVerifyPage() {
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
   const [verifying, setVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const verifiedRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -62,13 +63,19 @@ export default function SignupVerifyPage() {
   }, []);
 
   useEffect(() => {
-    if (!isAuthLoading && isAuthenticated) {
+    if (!isAuthLoading && isAuthenticated && !verifiedRef.current) {
       router.replace("/profile");
     }
   }, [isAuthenticated, isAuthLoading, router]);
 
   useEffect(() => {
-    if (hydrated && !pending && !isAuthLoading && !isAuthenticated) {
+    if (
+      hydrated &&
+      !pending &&
+      !isAuthLoading &&
+      !isAuthenticated &&
+      !verifiedRef.current
+    ) {
       router.replace("/signup");
     }
   }, [hydrated, pending, isAuthLoading, isAuthenticated, router]);
@@ -130,9 +137,9 @@ export default function SignupVerifyPage() {
         return;
       }
 
+      verifiedRef.current = true;
       sessionStorage.removeItem(PENDING_SIGNUP_STORAGE_KEY);
-      router.push("/signup/area-profile");
-      router.refresh();
+      router.replace("/signup/area-profile");
     } catch {
       setErrorMessage("Unable to verify OTP right now. Please try again.");
     } finally {

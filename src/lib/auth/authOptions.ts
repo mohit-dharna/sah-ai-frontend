@@ -1,13 +1,14 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import type { TokenPair } from "@/features/auth/types";
+import { SERVICE_BASE_URLS } from "@/lib/axios";
 
 async function authenticateWithBackend(
   endpoint: string,
   body: Record<string, string | undefined>,
   fallbackError: string,
 ): Promise<TokenPair> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const baseUrl = SERVICE_BASE_URLS.auth;
   const response = await fetch(`${baseUrl}${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
