@@ -9,6 +9,7 @@ async function authenticateWithBackend(
   fallbackError: string,
 ): Promise<TokenPair> {
   const baseUrl = SERVICE_BASE_URLS.auth;
+  console.log("[auth] calling:", `${baseUrl}${endpoint}`);
   const response = await fetch(`${baseUrl}${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
