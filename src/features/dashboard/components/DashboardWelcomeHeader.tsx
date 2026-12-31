@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { PlusOutlined } from "@ant-design/icons";
 import { Button, Flex, Grid, Typography } from "antd";
 import { useAppTheme } from "@/theme";
@@ -10,13 +11,13 @@ const { useBreakpoint } = Grid;
 interface DashboardWelcomeHeaderProps {
   displayName: string;
   locationLabel?: string;
-  onReportComplaint: () => void;
+  reportComplaintHref?: string;
 }
 
 export function DashboardWelcomeHeader({
   displayName,
   locationLabel,
-  onReportComplaint,
+  reportComplaintHref = "/complaints/new",
 }: DashboardWelcomeHeaderProps) {
   const { tokens } = useAppTheme();
   const screens = useBreakpoint();
@@ -65,20 +66,27 @@ export function DashboardWelcomeHeader({
         </Paragraph>
       </div>
 
-      <Button
-        type="primary"
-        size="large"
-        icon={<PlusOutlined />}
-        block={isMobile}
-        onClick={onReportComplaint}
+      <Link
+        href={reportComplaintHref}
         style={{
-          fontSize: 16,
-          paddingInline: 20,
           flexShrink: 0,
+          width: isMobile ? "100%" : undefined,
         }}
       >
-        Report New Complaint
-      </Button>
+        <Button
+          type="primary"
+          size="large"
+          icon={<PlusOutlined />}
+          block={isMobile}
+          tabIndex={-1}
+          style={{
+            fontSize: 16,
+            paddingInline: 20,
+          }}
+        >
+          Report New Complaint
+        </Button>
+      </Link>
     </Flex>
   );
 }

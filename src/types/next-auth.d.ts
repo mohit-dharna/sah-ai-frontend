@@ -4,6 +4,7 @@ import type { AuthUserSummary } from "@/features/auth/types";
 declare module "next-auth" {
   interface Session {
     user: AuthUserSummary & DefaultSession["user"];
+    accessToken?: string;
   }
 
   interface User {

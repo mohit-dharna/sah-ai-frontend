@@ -1,7 +1,7 @@
 import axios, { AxiosError, type AxiosInstance } from "axios";
 
 export interface ApiErrorPayload {
-  message?: string;
+  message?: string | string[];
   error?: string;
   [key: string]: unknown;
 }
@@ -12,6 +12,7 @@ export const SERVICE_BASE_URLS = {
     process.env.NEXT_PUBLIC_AUTH_BASE_URL ??
     process.env.NEXT_AUTH_BASE_URL ??
     "/api",
+  complaints: process.env.NEXT_PUBLIC_COMPLAINTS_BASE_URL ?? "/api",
 } as const;
 
 export type ApiService = keyof typeof SERVICE_BASE_URLS;
@@ -44,6 +45,9 @@ export function createApiClient(baseURL: string): AxiosInstance {
 
 export const apiClient: AxiosInstance = createApiClient(SERVICE_BASE_URLS.api);
 export const authClient: AxiosInstance = createApiClient(SERVICE_BASE_URLS.auth);
+export const complaintsClient: AxiosInstance = createApiClient(
+  SERVICE_BASE_URLS.complaints,
+);
 
 export const axiosInstance: AxiosInstance = apiClient;
 export const authAxiosInstance: AxiosInstance = authClient;
@@ -53,11 +57,14 @@ export function getAxiosErrorMessage(
   fallback = "An unexpected error occurred.",
 ): string {
   if (axios.isAxiosError<ApiErrorPayload>(error)) {
-    return (
-      error.response?.data?.message ??
-      error.response?.data?.error ??
-      (error.message || fallback)
-    );
+    const rawMessage = error.response?.data?.message;
+    if (Array.isArray(rawMessage) && rawMessage.length > 0) {
+      return rawMessage.join(", ");
+    }
+    if (typeof rawMessage === "string" && rawMessage.trim().length > 0) {
+      return rawMessage;
+    }
+    return error.response?.data?.error ?? (error.message || fallback);
   }
   if (error instanceof Error && error.message) {
     return error.message;

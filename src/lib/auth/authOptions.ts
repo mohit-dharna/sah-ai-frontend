@@ -107,6 +107,9 @@ export const authOptions: NextAuthOptions = {
           email: token.user.email,
         };
       }
+      if (token.accessToken) {
+        session.accessToken = token.accessToken;
+      }
       return session;
     },
   },

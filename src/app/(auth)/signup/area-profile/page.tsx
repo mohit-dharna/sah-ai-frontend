@@ -552,11 +552,11 @@ export default function AreaProfilePage() {
       )}
 
       {hasLocationLoadError && (
-        <Alert
-          type="error"
-          showIcon
-          message="Unable to load location options. Please try again."
-        />
+        // <Alert
+        //   type="error"
+        //   showIcon
+        //   message="Unable to load location options. Please try again."
+        // />
       )}
 
       <Form

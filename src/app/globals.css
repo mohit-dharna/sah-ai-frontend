@@ -43,3 +43,25 @@ body {
     radial-gradient(ellipse 47% 38% at 1% 91%, rgba(255, 239, 219, 1) 0%, rgba(255, 239, 219, 0) 100%),
     radial-gradient(ellipse 83% 39% at 82% 100%, rgba(243, 244, 251, 1) 0%, rgba(243, 244, 251, 0) 100%);
 }
+
+/* Compact Ant Design Upload picture-card thumbnails inside the chat composer */
+.composer-upload-list .ant-upload-list-picture-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.composer-upload-list .ant-upload-list-item-container {
+  width: 56px !important;
+  height: 56px !important;
+  margin-inline-end: 0 !important;
+  margin-block-end: 0 !important;
+}
+
+.composer-upload-list .ant-upload-list-item {
+  padding: 2px !important;
+}
+
+.composer-upload-list .ant-upload-list-item-name {
+  display: none !important;
+}

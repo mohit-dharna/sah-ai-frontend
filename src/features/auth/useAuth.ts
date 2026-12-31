@@ -7,6 +7,7 @@ export function useAuth() {
 
   return {
     user: session?.user ?? null,
+    accessToken: session?.accessToken ?? null,
     isAuthenticated: status === "authenticated",
     isLoading: status === "loading",
     signOut: (callbackUrl = "/login") => signOut({ callbackUrl }),

@@ -1,5 +1,5 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { apiClient, authClient } from "@/lib/axios";
+import { apiClient, authClient, complaintsClient } from "@/lib/axios";
 import { axiosBaseQuery } from "@/store/axiosBaseQuery";
 
 /**
@@ -21,5 +21,16 @@ export const authBaseApi = createApi({
   reducerPath: "authApi",
   baseQuery: axiosBaseQuery({ client: authClient }),
   tagTypes: [],
+  endpoints: () => ({}),
+});
+
+/**
+ * RTK Query API slice for the complaints microservice (`NEXT_PUBLIC_COMPLAINTS_BASE_URL`).
+ * Complaints feature modules extend this via `complaintsBaseApi.injectEndpoints`.
+ */
+export const complaintsBaseApi = createApi({
+  reducerPath: "complaintsApi",
+  baseQuery: axiosBaseQuery({ client: complaintsClient }),
+  tagTypes: ["Complaints"],
   endpoints: () => ({}),
 });

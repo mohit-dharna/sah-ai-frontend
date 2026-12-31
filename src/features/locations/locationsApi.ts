@@ -10,6 +10,8 @@ import type {
   StateCodeParams,
   UrbanWardParams,
 } from "./types";
+import { AnalyzeComplaintResponse } from "../complaint-chat";
+import { AnalyzeComplaintArgs } from "../complaints/types";
 
 const DEFAULT_LIMIT = 30;
 
@@ -127,6 +129,19 @@ export const locationsApi = baseApi.injectEndpoints({
         params: buildLocationParams(params),
       }),
     }),
+    analyzeComplaint: builder.mutation<
+      AnalyzeComplaintResponse,
+      AnalyzeComplaintArgs
+    >({
+      query: ({ body, accessToken }) => ({
+        url: "/analyze",
+        method: "POST",
+        data: body,
+        ...(accessToken
+          ? { headers: { Authorization: `Bearer ${accessToken}` } }
+          : {}),
+      }),
+    }),
   }),
 });
 
@@ -140,4 +155,5 @@ export const {
   useGetAssemblyConstituenciesQuery,
   useGetUrbanWardsQuery,
   useGetGramPanchayatsQuery,
+  useAnalyzeComplaintMutation
 } = locationsApi;

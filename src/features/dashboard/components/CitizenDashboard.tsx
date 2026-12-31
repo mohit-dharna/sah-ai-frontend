@@ -30,10 +30,6 @@ export function CitizenDashboard() {
 
   const displayName = user?.fullName || user?.name || "Citizen";
 
-  const handleReportComplaint = () => {
-    message.info("Complaint reporting flow coming soon.");
-  };
-
   const handleViewComplaint = (complaint: ComplaintItem) => {
     message.info(`Opening complaint ${complaint.referenceCode}.`);
   };
@@ -44,10 +40,7 @@ export function CitizenDashboard() {
 
   return (
     <>
-      <DashboardWelcomeHeader
-        displayName={displayName}
-        onReportComplaint={handleReportComplaint}
-      />
+      <DashboardWelcomeHeader displayName={displayName} />
 
       <ComplaintStatsRow stats={stats} />
 
