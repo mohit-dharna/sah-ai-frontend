@@ -112,7 +112,7 @@ export default function LoginPage() {
           typeof navigator !== "undefined" ? navigator.userAgent : undefined,
         redirect: false,
       });
-
+      
       if (!result || result.error) {
         setErrorMessage(result?.error || "Invalid credentials");
         return;
@@ -199,239 +199,239 @@ export default function LoginPage() {
               style={{ marginBottom: 16 }}
             />
           )}
-                    {/* Role Selector Cards */}
-                    <Row gutter={15} style={{ marginBottom: 16 }}>
-                      {ROLE_OPTIONS.map((option) => {
-                        const selected = role === option.key;
-                        return (
-                          <Col span={12} key={option.key}>
-                            <Card
-                              hoverable
-                              className={isMobile ? "rounded-lg" : "rounded-xl"}
-                              onClick={() => setRole(option.key)}
-                              style={{
-                                position: "relative",
-                                textAlign: "center",
-                                height: isMobile ? 76 : 110,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                borderWidth: selected ? 2 : 1,
-                                borderColor: selected
-                                  ? tokens.colorPrimary
-                                  : tokens.borderRoleDefault,
-                                backgroundColor: selected
-                                  ? tokens.surfaceRoleSelected
-                                  : tokens.colorBgContainer,
-                              }}
-                              styles={{
-                                body: {
-                                  padding: isMobile ? 8 : 12,
-                                  width: "100%",
-                                },
-                              }}
-                            >
-                              {selected && (
-                                <CheckCircleFilled
-                                  style={{
-                                    position: "absolute",
-                                    top: isMobile ? 7 : 11,
-                                    right: isMobile ? 7 : 12,
-                                    fontSize: isMobile ? 14 : 18,
-                                    color: tokens.colorPrimary,
-                                  }}
-                                />
-                              )}
-                              <Space
-                                direction="vertical"
-                                size={isMobile ? 4 : 8}
-                                align="center"
-                              >
-                                <img
-                                  src={option.icon}
-                                  alt=""
-                                  width={isMobile ? 34 : 44}
-                                  height={isMobile ? 34 : 44}
-                                />
-                                <Text
-                                  style={{
-                                    fontSize: isMobile ? 14 : 17,
-                                    color: tokens.colorTextBase,
-                                  }}
-                                >
-                                  {option.label}
-                                </Text>
-                              </Space>
-                            </Card>
-                          </Col>
-                        );
-                      })}
-                    </Row>
-
-                    <Form
-                      form={loginForm}
-                      layout="vertical"
-                      onFinish={handlePasswordOrOtpStart}
-                      requiredMark={false}
+          {/* Role Selector Cards */}
+          <Row gutter={15} style={{ marginBottom: 16 }}>
+            {ROLE_OPTIONS.map((option) => {
+              const selected = role === option.key;
+              return (
+                <Col span={12} key={option.key}>
+                  <Card
+                    hoverable
+                    className={isMobile ? "rounded-lg" : "rounded-xl"}
+                    onClick={() => setRole(option.key)}
+                    style={{
+                      position: "relative",
+                      textAlign: "center",
+                      height: isMobile ? 76 : 110,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderWidth: selected ? 2 : 1,
+                      borderColor: selected
+                        ? tokens.colorPrimary
+                        : tokens.borderRoleDefault,
+                      backgroundColor: selected
+                        ? tokens.surfaceRoleSelected
+                        : tokens.colorBgContainer,
+                    }}
+                    styles={{
+                      body: {
+                        padding: isMobile ? 8 : 12,
+                        width: "100%",
+                      },
+                    }}
+                  >
+                    {selected && (
+                      <CheckCircleFilled
+                        style={{
+                          position: "absolute",
+                          top: isMobile ? 7 : 11,
+                          right: isMobile ? 7 : 12,
+                          fontSize: isMobile ? 14 : 18,
+                          color: tokens.colorPrimary,
+                        }}
+                      />
+                    )}
+                    <Space
+                      direction="vertical"
+                      size={isMobile ? 4 : 8}
+                      align="center"
                     >
-                      <Form.Item
-                        name="identifier"
-                        label={isMobile ? "Email or Mobile Number" : undefined}
-                        rules={[
-                          {
-                            required: true,
-                            whitespace: true,
-                            message: "Please enter your email or mobile number",
-                          },
-                        ]}
-                        style={{ marginBottom: 14 }}
+                      <img
+                        src={option.icon}
+                        alt=""
+                        width={isMobile ? 34 : 44}
+                        height={isMobile ? 34 : 44}
+                      />
+                      <Text
+                        style={{
+                          fontSize: isMobile ? 14 : 17,
+                          color: tokens.colorTextBase,
+                        }}
                       >
-                        <Input
-                          size="large"
-                          prefix={
-                            <img
-                              src="/images/login/icon-contact.svg"
-                              alt=""
-                              width={20}
-                              height={20}
-                            />
-                          }
-                          placeholder="Enter email or mobile number"
-                          disabled={submitting}
-                        />
-                      </Form.Item>
+                        {option.label}
+                      </Text>
+                    </Space>
+                  </Card>
+                </Col>
+              );
+            })}
+          </Row>
 
-                      <Form.Item style={{ marginBottom: 14 }}>
-                        <Segmented
-                          block
-                          size="middle"
-                          value={loginMethod}
-                          onChange={(val) => {
-                            setLoginMethod(val as LoginMethod);
-                            setErrorMessage(null);
-                          }}
-                          options={[
-                            { label: "Login with Password", value: "password" },
-                            { label: "Login with OTP", value: "otp" },
-                          ]}
-                        />
-                      </Form.Item>
+          <Form
+            form={loginForm}
+            layout="vertical"
+            onFinish={handlePasswordOrOtpStart}
+            requiredMark={false}
+          >
+            <Form.Item
+              name="identifier"
+              label={isMobile ? "Email or Mobile Number" : undefined}
+              rules={[
+                {
+                  required: true,
+                  whitespace: true,
+                  message: "Please enter your email or mobile number",
+                },
+              ]}
+              style={{ marginBottom: 14 }}
+            >
+              <Input
+                size="large"
+                prefix={
+                  <img
+                    src="/images/login/icon-contact.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                  />
+                }
+                placeholder="Enter email or mobile number"
+                disabled={submitting}
+              />
+            </Form.Item>
 
-                      {loginMethod === "password" && (
-                        <>
-                          <Form.Item
-                            name="password"
-                            rules={[
-                              {
-                                required: true,
-                                message: "Password is required",
-                              },
-                            ]}
-                            style={{ marginBottom: 6 }}
-                          >
-                            <Input.Password
-                              size="large"
-                              prefix={
-                                <img
-                                  src="/images/login/icon-lock.svg"
-                                  alt=""
-                                  width={20}
-                                  height={20}
-                                />
-                              }
-                              placeholder="••••••••••••"
-                              autoComplete="current-password"
-                              disabled={submitting}
-                            />
-                          </Form.Item>
+            <Form.Item style={{ marginBottom: 14 }}>
+              <Segmented
+                block
+                size="middle"
+                value={loginMethod}
+                onChange={(val) => {
+                  setLoginMethod(val as LoginMethod);
+                  setErrorMessage(null);
+                }}
+                options={[
+                  { label: "Login with Password", value: "password" },
+                  { label: "Login with OTP", value: "otp" },
+                ]}
+              />
+            </Form.Item>
 
-                          <Flex justify="end" style={{ marginBottom: 12 }}>
-                            <Button
-                              type="link"
-                              style={{
-                                padding: 0,
-                                height: "auto",
-                                color: tokens.colorSecondary,
-                                fontSize: 14,
-                              }}
-                            >
-                              Forgot Password?
-                            </Button>
-                          </Flex>
-                        </>
-                      )}
-
-                      <Form.Item style={{ marginBottom: 12 }}>
-                        <Button
-                          type="primary"
-                          htmlType="submit"
-                          block
-                          size="large"
-                          loading={submitting}
-                          style={{ fontSize: 17 }}
-                        >
-                          {loginMethod === "otp" ? "Send OTP" : "Login to sah.ai"}
-                        </Button>
-                      </Form.Item>
-                    </Form>
-
-                    <Divider
-                      plain
-                      style={{
-                        marginBlock: 14,
-                        color: tokens.textMuted,
-                        fontSize: 14,
-                      }}
-                    >
-                      or continue with
-                    </Divider>
-
-                    <Flex justify="center" gap={11}>
-                      <Button
-                        aria-label="Continue with Google"
-                        onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-                        style={{
-                          width: 37,
-                          height: 37,
-                          padding: 0,
-                          borderColor: tokens.socialBorder,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                        icon={
-                          <img
-                            src="/images/login/icon-google.svg"
-                            alt="Google"
-                            width={18}
-                            height={18}
-                          />
-                        }
+            {loginMethod === "password" && (
+              <>
+                <Form.Item
+                  name="password"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Password is required",
+                    },
+                  ]}
+                  style={{ marginBottom: 6 }}
+                >
+                  <Input.Password
+                    size="large"
+                    prefix={
+                      <img
+                        src="/images/login/icon-lock.svg"
+                        alt=""
+                        width={20}
+                        height={20}
                       />
-                      <Button
-                        aria-label="Continue with Apple"
-                        onClick={() => signIn("apple", { callbackUrl: "/dashboard" })}
-                        style={{
-                          width: 37,
-                          height: 37,
-                          padding: 0,
-                          borderColor: tokens.socialBorder,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                        icon={
-                          <img
-                            src="/images/login/icon-apple.svg"
-                            alt="Apple"
-                            width={18}
-                            height={18}
-                          />
-                        }
-                      />
-                    </Flex>
-                  </>
-                )}
+                    }
+                    placeholder="••••••••••••"
+                    autoComplete="current-password"
+                    disabled={submitting}
+                  />
+                </Form.Item>
+
+                <Flex justify="end" style={{ marginBottom: 12 }}>
+                  <Button
+                    type="link"
+                    style={{
+                      padding: 0,
+                      height: "auto",
+                      color: tokens.colorSecondary,
+                      fontSize: 14,
+                    }}
+                  >
+                    Forgot Password?
+                  </Button>
+                </Flex>
+              </>
+            )}
+
+            <Form.Item style={{ marginBottom: 12 }}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                block
+                size="large"
+                loading={submitting}
+                style={{ fontSize: 17 }}
+              >
+                {loginMethod === "otp" ? "Send OTP" : "Login to sah.ai"}
+              </Button>
+            </Form.Item>
+          </Form>
+
+          <Divider
+            plain
+            style={{
+              marginBlock: 14,
+              color: tokens.textMuted,
+              fontSize: 14,
+            }}
+          >
+            or continue with
+          </Divider>
+
+          <Flex justify="center" gap={11}>
+            <Button
+              aria-label="Continue with Google"
+              onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+              style={{
+                width: 37,
+                height: 37,
+                padding: 0,
+                borderColor: tokens.socialBorder,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              icon={
+                <img
+                  src="/images/login/icon-google.svg"
+                  alt="Google"
+                  width={18}
+                  height={18}
+                />
+              }
+            />
+            <Button
+              aria-label="Continue with Apple"
+              onClick={() => signIn("apple", { callbackUrl: "/dashboard" })}
+              style={{
+                width: 37,
+                height: 37,
+                padding: 0,
+                borderColor: tokens.socialBorder,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              icon={
+                <img
+                  src="/images/login/icon-apple.svg"
+                  alt="Apple"
+                  width={18}
+                  height={18}
+                />
+              }
+            />
+          </Flex>
+        </>
+      )}
     </>
   );
 }

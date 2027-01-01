@@ -8,10 +8,7 @@ export interface ApiErrorPayload {
 
 export const SERVICE_BASE_URLS = {
   api: process.env.NEXT_PUBLIC_API_BASE ?? "/api",
-  auth:
-    process.env.NEXT_PUBLIC_AUTH_BASE_URL ??
-    process.env.NEXT_AUTH_BASE_URL ??
-    "/api",
+  auth: process.env.NEXT_PUBLIC_AUTH_BASE_URL ?? "/api",
 } as const;
 
 export type ApiService = keyof typeof SERVICE_BASE_URLS;

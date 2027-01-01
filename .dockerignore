@@ -9,7 +9,6 @@ coverage
 dockerfile
 Dockerfile*
 docker-compose*
-.env*
 *.log
 npm-debug.log*
 yarn-debug.log*
