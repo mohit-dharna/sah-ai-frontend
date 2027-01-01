@@ -69,3 +69,56 @@ export interface AnalyzeComplaintResponse {
   type: ComplaintTaxonomyRef;
   subtype: ComplaintTaxonomyRef;
 }
+
+export interface ComplaintListItem extends CreatedComplaintResponse {
+  grievanceType?: ComplaintTaxonomyRef | null;
+  grievanceSubtype?: ComplaintTaxonomyRef | null;
+  stateName?: string | null;
+  districtName?: string | null;
+  urbanLocalBodyName?: string | null;
+  urbanWardName?: string | null;
+  blockName?: string | null;
+  gramPanchayatName?: string | null;
+  statusSummary?: string | null;
+  imageUrl?: string | null;
+  imageAlt?: string | null;
+  isNew?: boolean;
+}
+
+export interface GetComplaintsParams {
+  page?: number;
+  limit?: number;
+  status?: ComplaintStatus;
+  search?: string;
+}
+
+export interface GetComplaintsArgs {
+  params?: GetComplaintsParams;
+  accessToken: string;
+}
+
+export interface ComplaintsPaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface GetComplaintsCounts {
+  all?: number;
+  submitted?: number;
+  inProgress?: number;
+  resolved?: number;
+}
+
+export interface GetComplaintsResponse {
+  data: ComplaintListItem[];
+  meta?: ComplaintsPaginationMeta;
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  hasNextPage?: boolean;
+  hasPreviousPage?: boolean;
+  counts?: GetComplaintsCounts;
+}

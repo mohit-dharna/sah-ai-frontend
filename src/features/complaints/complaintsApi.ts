@@ -1,13 +1,31 @@
 import { complaintsBaseApi } from "@/store/api/baseApi";
 import type {
-  AnalyzeComplaintArgs,
-  AnalyzeComplaintResponse,
   CreateComplaintArgs,
   CreatedComplaintResponse,
+  GetComplaintsArgs,
+  GetComplaintsResponse,
 } from "./types";
+
+const DEFAULT_COMPLAINTS_PAGE_LIMIT = 10;
 
 export const complaintsApi = complaintsBaseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getComplaints: builder.query<GetComplaintsResponse, GetComplaintsArgs>({
+      query: ({ params, accessToken }) => ({
+        url: "/complaints/me",
+        method: "GET",
+        params: {
+          page: params?.page ?? 1,
+          limit: params?.limit ?? DEFAULT_COMPLAINTS_PAGE_LIMIT,
+          ...(params?.status ? { status: params.status } : {}),
+          ...(params?.search?.trim() ? { search: params.search.trim() } : {}),
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }),
+      providesTags: ["Complaints"],
+    }),
     createComplaint: builder.mutation<
       CreatedComplaintResponse,
       CreateComplaintArgs
@@ -25,5 +43,5 @@ export const complaintsApi = complaintsBaseApi.injectEndpoints({
   }),
 });
 
-export const { useCreateComplaintMutation } =
+export const { useGetComplaintsQuery, useCreateComplaintMutation } =
   complaintsApi;

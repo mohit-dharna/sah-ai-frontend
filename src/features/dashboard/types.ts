@@ -16,6 +16,7 @@ export interface ComplaintItem {
   updatedAtLabel: string;
   imageUrl?: string;
   imageAlt?: string;
+  isNew?: boolean;
 }
 
 export interface ComplaintStats {

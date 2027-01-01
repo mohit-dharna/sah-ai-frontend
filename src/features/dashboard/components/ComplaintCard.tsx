@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CheckOutlined } from "@ant-design/icons";
 import { Button, Card, Flex, Grid, Tag, Typography } from "antd";
 import { useAppTheme } from "@/theme";
@@ -8,6 +9,8 @@ import { getComplaintStatusStyle } from "../utils";
 
 const { Text, Title } = Typography;
 const { useBreakpoint } = Grid;
+
+const COMPLAINT_FALLBACK_IMAGE = "/images/dashboard/complaint-fallback.svg";
 
 interface ComplaintCardProps {
   complaint: ComplaintItem;
@@ -22,6 +25,10 @@ export function ComplaintCard({
   const screens = useBreakpoint();
   const isCompact = !screens.sm;
   const statusStyle = getComplaintStatusStyle(complaint.status, tokens);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+
+  const imageUrl = complaint.imageUrl?.trim() || "";
+  const isFallback = !imageUrl || failedImageUrl === imageUrl;
 
   return (
     <Card
@@ -41,27 +48,37 @@ export function ComplaintCard({
         gap={isCompact ? 12 : 14}
         align={isCompact ? "stretch" : "center"}
       >
-        {complaint.imageUrl && (
-          <div
-            className="rounded-lg overflow-hidden shrink-0"
-            style={{
-              width: isCompact ? "100%" : 119,
-              height: isCompact ? 150 : 83,
-              background: tokens.segmentedBg,
+        <div
+          className="rounded-lg overflow-hidden shrink-0"
+          style={{
+            width: isCompact ? "100%" : 119,
+            height: isCompact ? 150 : 83,
+            background: tokens.surfaceNotificationUnread,
+            border: isFallback
+              ? `1px solid ${tokens.borderNotificationDivider}`
+              : "none",
+          }}
+        >
+          <img
+            src={isFallback ? COMPLAINT_FALLBACK_IMAGE : imageUrl}
+            alt={
+              isFallback
+                ? "No photo attached"
+                : (complaint.imageAlt ?? complaint.title)
+            }
+            onError={() => {
+              if (imageUrl && failedImageUrl !== imageUrl) {
+                setFailedImageUrl(imageUrl);
+              }
             }}
-          >
-            <img
-              src={complaint.imageUrl}
-              alt={complaint.imageAlt ?? complaint.title}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                display: "block",
-              }}
-            />
-          </div>
-        )}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        </div>
 
         <Flex vertical gap={3} style={{ minWidth: 0, flex: 1 }}>
           <Flex align="center" gap={6} wrap="wrap">
@@ -96,6 +113,34 @@ export function ComplaintCard({
             <Text style={{ fontSize: 11.5, color: tokens.textMuted }}>
               {complaint.referenceCode} · {complaint.updatedAtLabel}
             </Text>
+            {complaint.isNew && (
+              <Tag
+                className="rounded-full"
+                style={{
+                  background: tokens.tagResolvedBg,
+                  borderColor: tokens.tagResolvedBorder,
+                  color: tokens.tagResolvedText,
+                  fontSize: 11.5,
+                  lineHeight: "18px",
+                  paddingInline: 8,
+                  marginInlineEnd: 0,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="rounded-full shrink-0"
+                  style={{
+                    width: 6,
+                    height: 6,
+                    background: tokens.dotResolved,
+                  }}
+                />
+                New
+              </Tag>
+            )}
           </Flex>
 
           <Title
